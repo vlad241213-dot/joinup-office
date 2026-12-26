@@ -29,7 +29,7 @@ try{
  const bin=Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
  d=JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).text());
 }catch(e){m.append(card(el('div','','Відкрийте цю сторінку кнопкою «Панель» у боті CEO. Даних тут немає.')));return}
-document.getElementById('asof').textContent='Дані станом на '+d.asof;
+document.getElementById('asof').textContent='Дані станом на '+d.asof.split('-').reverse().join('.');
 const today=new Date().toLocaleDateString('sv');
 const late=t=>t[3]<today&&t[4]!=='очікує перевірки';
 let who='Мої';
@@ -48,7 +48,7 @@ const tasks=()=>{const seg=el('div','seg');for(const g in groups){const b=el('bu
  return [seg,...(list.length?list.map(task):[card(el('div','','Тут задач немає.'))])]};
 const views={
  'Головна':()=>[...d.k.map(([a,b,c])=>card(el('div','lab',a),el('div','big',b),el('div','lab',c))),
-   card(el('div','lab','Проблеми'),...d.p.map(x=>el('div','','• '+x)))],
+   card(el('div','lab','Проблеми'),...[...d.p,...(d.t.some(late)?['Прострочені задачі: '+d.t.filter(late).length]:[])].map(x=>el('div','','• '+x)))],
  'Задачі':()=>tasks(),
  'Рішення':()=>d.a.length?d.a.map(x=>card(el('div','',x))):[card(el('div','','Нічого не чекає на вас.'))]
 };
