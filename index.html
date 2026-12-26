@@ -1,0 +1,45 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Join UP! Офіс</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#13212b;--mut:#6b7a86;--acc:#0e7490;--bad:#c2410c}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a22;--card:#182631;--ink:#eef4f8;--mut:#93a4b1;--acc:#4cc3dd;--bad:#ff9b63}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:16px 14px 90px}
+h1{font-size:22px;margin:0}.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.big{font-size:28px;font-weight:700;letter-spacing:-.5px}.lab{color:var(--mut);font-size:13px}.bad{color:var(--bad)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:600 14px system-ui;padding:12px 4px;border-radius:12px}
+nav button[aria-selected=true]{color:var(--acc);background:var(--bg)}
+</style></head><body>
+<h1>Join UP! Офіс</h1><div class="sub" id="asof"></div><main id="m"></main>
+<nav id="nav"></nav>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(async()=>{
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
+const m=document.getElementById('m');
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const card=(...kids)=>{const c=el('div','card');c.append(...kids);return c};
+let d;
+try{
+ const raw=new URLSearchParams(location.hash.slice(1)).get('d');
+ const bin=Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ d=JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).text());
+}catch(e){m.append(card(el('div','','Відкрийте цю сторінку кнопкою «Панель» у боті CEO. Даних тут немає.')));return}
+document.getElementById('asof').textContent='Дані станом на '+d.asof;
+const today=new Date().toLocaleDateString('sv');
+const late=t=>t[3]<today&&t[4]!=='очікує перевірки';
+const views={
+ 'Головна':()=>[...d.k.map(([a,b,c])=>card(el('div','lab',a),el('div','big',b),el('div','lab',c))),
+   card(el('div','lab','Проблеми'),...d.p.map(x=>el('div','','• '+x)))],
+ 'Задачі':()=>[...d.t].sort((a,b)=>a[3].localeCompare(b[3])).map(t=>card(el('div','',t[1]),
+   el('div',late(t)?'lab bad':'lab',(late(t)?'Прострочено · ':'')+t[2]+' · до '+t[3].split('-').reverse().join('.')+' · '+t[4]))),
+ 'Рішення':()=>d.a.length?d.a.map(x=>card(el('div','',x))):[card(el('div','','Нічого не чекає на вас.'))]
+};
+const nav=document.getElementById('nav');
+const show=n=>{m.replaceChildren(...views[n]());for(const b of nav.children)b.setAttribute('aria-selected',b.textContent===n);scrollTo(0,0)};
+for(const n in views){const b=el('button','',n);b.onclick=()=>show(n);nav.append(b)}
+show('Головна');
+})();
+</script></body></html>
