@@ -11,6 +11,8 @@ h1{font-size:22px;margin:0}.sub{color:var(--mut);font-size:13px;margin-bottom:14
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 nav button{flex:1;border:0;background:none;color:var(--mut);font:600 14px system-ui;padding:12px 4px;border-radius:12px}
 nav button[aria-selected=true]{color:var(--acc);background:var(--bg)}
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;border:0;border-radius:10px;padding:9px 2px;background:var(--card);color:var(--mut);font:600 13px system-ui}.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.more{margin-top:10px;font-size:14px}.done{margin-top:10px;width:100%;border:0;border-radius:12px;padding:12px;background:var(--acc);color:var(--bg);font:600 15px system-ui}
 </style></head><body>
 <h1>Join UP! Офіс</h1><div class="sub" id="asof"></div><main id="m"></main>
 <nav id="nav"></nav>
@@ -30,11 +32,24 @@ try{
 document.getElementById('asof').textContent='Дані станом на '+d.asof;
 const today=new Date().toLocaleDateString('sv');
 const late=t=>t[3]<today&&t[4]!=='очікує перевірки';
+let who='Мої';
+const groups={'Мої':t=>t[2]==='Владислав','Команда':t=>t[2]!=='Владислав'&&!t[2].includes('(AI)'),'AI':t=>t[2].includes('(AI)'),'Усі':()=>true};
+const task=t=>{const c=card(el('div','',t[1]),el('div',late(t)?'lab bad':'lab',(late(t)?'Прострочено · ':'')+t[2]+' · до '+t[3].split('-').reverse().join('.')+' · '+t[4]));
+ const more=el('div','more');more.hidden=true;
+ more.append(el('div','','Номер: '+t[0]+(t[6]?' · '+t[6]:'')),el('div','','Готово, коли: '+(t[5]||'не вказано')));
+ if(t[7])more.append(el('div','','Результат: '+t[7]));
+ const b=el('button','done',t[4]==='очікує перевірки'?'Прийняти':'Виконано');let sure=false;
+ b.onclick=e=>{e.stopPropagation();if(!sure){sure=true;b.textContent='Точно виконано? Натисніть ще раз';return}
+  const url='https://t.me/joinup_ceo_koval_bot?start=done_'+t[0];
+  if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);tg.close()}else location.href=url};
+ more.append(b);c.append(more);c.onclick=()=>more.hidden=!more.hidden;return c};
+const tasks=()=>{const seg=el('div','seg');for(const g in groups){const b=el('button','',g+' '+d.t.filter(groups[g]).length);b.setAttribute('aria-pressed',g===who);b.onclick=()=>{who=g;show('Задачі')};seg.append(b)}
+ const list=d.t.filter(groups[who]).sort((a,b)=>a[3].localeCompare(b[3]));
+ return [seg,...(list.length?list.map(task):[card(el('div','','Тут задач немає.'))])]};
 const views={
  'Головна':()=>[...d.k.map(([a,b,c])=>card(el('div','lab',a),el('div','big',b),el('div','lab',c))),
    card(el('div','lab','Проблеми'),...d.p.map(x=>el('div','','• '+x)))],
- 'Задачі':()=>[...d.t].sort((a,b)=>a[3].localeCompare(b[3])).map(t=>card(el('div','',t[1]),
-   el('div',late(t)?'lab bad':'lab',(late(t)?'Прострочено · ':'')+t[2]+' · до '+t[3].split('-').reverse().join('.')+' · '+t[4]))),
+ 'Задачі':()=>tasks(),
  'Рішення':()=>d.a.length?d.a.map(x=>card(el('div','',x))):[card(el('div','','Нічого не чекає на вас.'))]
 };
 const nav=document.getElementById('nav');
