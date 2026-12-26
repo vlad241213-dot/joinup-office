@@ -12,7 +12,10 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);p
 nav button{flex:1;border:0;background:none;color:var(--mut);font:600 14px system-ui;padding:12px 4px;border-radius:12px}
 nav button[aria-selected=true]{color:var(--acc);background:var(--bg)}
 .seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;border:0;border-radius:10px;padding:9px 2px;background:var(--card);color:var(--mut);font:600 13px system-ui}.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
-.more{margin-top:10px;font-size:14px}.done{margin-top:10px;width:100%;border:0;border-radius:12px;padding:12px;background:var(--acc);color:var(--bg);font:600 15px system-ui}
+.more{margin-top:10px;font-size:14px}.bar{height:8px;border-radius:8px;background:var(--bg);margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:10px;margin-top:10px}.row b{white-space:nowrap}
+.paid{background:#1d7a3a;color:#fff;border-radius:8px;padding:6px 10px}
+.done{margin-top:10px;width:100%;border:0;border-radius:12px;padding:12px;background:var(--acc);color:var(--bg);font:600 15px system-ui}
 </style></head><body>
 <h1>Join UP! Офіс</h1><div class="sub" id="asof"></div><main id="m"></main>
 <nav id="nav"></nav>
@@ -40,9 +43,9 @@ const task=t=>{const c=card(el('div','',t[1]),el('div',late(t)?'lab bad':'lab',(
  if(t[7])more.append(el('div','','Результат: '+t[7]));
  const b=el('button','done',t[4]==='очікує перевірки'?'Прийняти':'Виконано');let sure=false;
  b.onclick=e=>{e.stopPropagation();if(!sure){sure=true;b.textContent='Точно виконано? Натисніть ще раз';return}
-  const url='https://t.me/joinup_ceo_koval_bot?start=done_'+t[0];
+  const url='https://t.me/'+(d.bot||'joinup_ceo_koval_bot')+'?start=done_'+t[0];
   if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);tg.close()}else location.href=url};
- more.append(b);c.append(more);c.onclick=()=>more.hidden=!more.hidden;return c};
+ if(!(d.s&&t[4]==='очікує перевірки'))more.append(b);c.append(more);c.onclick=()=>more.hidden=!more.hidden;return c};
 const tasks=()=>{const seg=el('div','seg');for(const g in groups){const b=el('button','',g+' '+d.t.filter(groups[g]).length);b.setAttribute('aria-pressed',g===who);b.onclick=()=>{who=g;show('Задачі')};seg.append(b)}
  const list=d.t.filter(groups[who]).sort((a,b)=>a[3].localeCompare(b[3]));
  return [seg,...(list.length?list.map(task):[card(el('div','','Тут задач немає.'))])]};
@@ -52,9 +55,19 @@ const views={
  'Задачі':()=>tasks(),
  'Рішення':()=>d.a.length?d.a.map(x=>card(el('div','',x))):[card(el('div','','Нічого не чекає на вас.'))]
 };
+const uah=n=>Math.round(n).toLocaleString('uk-UA')+' грн';
+const income=()=>{const s=d.s,p=Math.round(s.com/s.plan*100);
+ const bar=el('div','bar'),fill=el('i');fill.style.width=Math.min(p,100)+'%';bar.append(fill);
+ const row=(a,b)=>{const r=el('div','row');r.append(el('div','',a),el('b','',b));return r};
+ return [card(el('div','lab',d.who+', ваш дохід за місяць (пробний розрахунок)'),el('div','big',uah(s.now)),el('div','lab',(s.base?'ставка '+uah(s.base)+' + ':'')+s.rate+'% від вашої комісії')),
+  card(el('div','lab','Виконання плану'),el('div','big',p+'%'),bar,el('div','lab',uah(s.com)+' з '+uah(s.plan))),
+  card(el('div','lab','Конверсія за 30 днів'),el('div','big',s.conv+'%'),el('div','lab','понад 15% відкриває найвищу ставку')),
+  card(el('div','lab','Скільки можна заробляти'),...s.steps.map(x=>row(x[0],uah(x[2]))),el('div','lab','За власних клієнтів ще +'+s.own+'% від їхньої комісії.')),
+  card(el('div','lab','Комісія всього офісу за місяць'),el('div','big',uah(s.office)),el('div','lab','ваша частка '+Math.round(s.com/s.office*100)+'%'))]};
+if(d.s){for(const k in views)delete views[k];views['Мій дохід']=income;views['Виплати']=()=>(d.pay||[]).length?[card(...d.pay.map(([n,s,paid])=>{const r=el('div',paid?'row paid':'row');r.append(el('div','',n+(paid?' · виплачено: '+paid:' · ще не виплачено')),el('b','',uah(s)));return r}))]:[card(el('div','','Виплат ще немає.'))];views['Задачі']=()=>d.t.length?d.t.map(task):[card(el('div','','Відкритих задач немає.'))]}
 const nav=document.getElementById('nav');
 const show=n=>{m.replaceChildren(...views[n]());for(const b of nav.children)b.setAttribute('aria-selected',b.textContent===n);scrollTo(0,0)};
 for(const n in views){const b=el('button','',n);b.onclick=()=>show(n);nav.append(b)}
-show('Головна');
+show(Object.keys(views)[0]);
 })();
 </script></body></html>
