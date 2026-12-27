@@ -60,7 +60,7 @@ const income=(d,own)=>{const s=d.s,p=Math.round(s.com/s.plan*100);
  const bar=el('div','bar'),fill=el('i');fill.style.width=Math.min(p,100)+'%';bar.append(fill);
  const row=(a,b)=>{const r=el('div','row');r.append(el('div','',a),el('b','',b));return r};
  return [card(el('div','lab',d.who+(own?', ваш':',')+' дохід за місяць (пробний розрахунок)'),el('div','big',uah(s.now)),el('div','lab',(s.base?'ставка '+uah(s.base)+' + ':'')+s.rate+(own?'% від вашої комісії':'% від комісії менеджерки'))),
-  card(el('div','lab','Виконання плану'),el('div','big',p+'%'),bar,el('div','lab',uah(s.com)+' з '+uah(s.plan))),
+  card(el('div','lab','Виконання плану'),el('div','big',p+'%'),bar,el('div','lab',uah(s.com)+' з '+uah(s.plan)),el('div','lab',s.com<s.plan*0.8?'80% плану це '+uah(s.plan*0.8)+', лишилось '+uah(s.plan*0.8-s.com):'80% плану вже є')),
   card(el('div','lab','Конверсія за 30 днів'),el('div','big',s.conv+'%'),el('div','lab','понад 15% відкриває найвищу ставку')),
   card(el('div','lab','Скільки можна заробляти'),...s.steps.map(x=>row(x[0],uah(x[2]))),el('div','lab',(own?'За власних клієнтів ще +':'За власних клієнтів менеджерки ще +')+s.own+'% від їхньої комісії.')),
   card(el('div','lab','Комісія всього офісу за місяць'),el('div','big',uah(s.office)),el('div','lab',(own?'ваша частка ':'частка менеджерки ')+Math.round(s.com/s.office*100)+'%'))]};
