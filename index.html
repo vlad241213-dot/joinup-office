@@ -5,7 +5,7 @@
 :root{--bg:#f2f4f7;--card:#fff;--ink:#13212b;--mut:#6b7a86;--acc:#0e7490;--bad:#c2410c}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1a22;--card:#182631;--ink:#eef4f8;--mut:#93a4b1;--acc:#4cc3dd;--bad:#ff9b63}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:16px 14px 90px}
-h1{font-size:22px;margin:0}.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:18px 0 8px}.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
 .card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .big{font-size:28px;font-weight:700;letter-spacing:-.5px}.lab{color:var(--mut);font-size:13px}.bad{color:var(--bad)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
@@ -56,15 +56,19 @@ const views={
  'Рішення':()=>d.a.length?d.a.map(x=>card(el('div','',x))):[card(el('div','','Нічого не чекає на вас.'))]
 };
 const uah=n=>Math.round(n).toLocaleString('uk-UA')+' грн';
-const income=()=>{const s=d.s,p=Math.round(s.com/s.plan*100);
+const income=(d,own)=>{const s=d.s,p=Math.round(s.com/s.plan*100);
  const bar=el('div','bar'),fill=el('i');fill.style.width=Math.min(p,100)+'%';bar.append(fill);
  const row=(a,b)=>{const r=el('div','row');r.append(el('div','',a),el('b','',b));return r};
- return [card(el('div','lab',d.who+', ваш дохід за місяць (пробний розрахунок)'),el('div','big',uah(s.now)),el('div','lab',(s.base?'ставка '+uah(s.base)+' + ':'')+s.rate+'% від вашої комісії')),
+ return [card(el('div','lab',d.who+(own?', ваш':',')+' дохід за місяць (пробний розрахунок)'),el('div','big',uah(s.now)),el('div','lab',(s.base?'ставка '+uah(s.base)+' + ':'')+s.rate+(own?'% від вашої комісії':'% від комісії менеджерки'))),
   card(el('div','lab','Виконання плану'),el('div','big',p+'%'),bar,el('div','lab',uah(s.com)+' з '+uah(s.plan))),
   card(el('div','lab','Конверсія за 30 днів'),el('div','big',s.conv+'%'),el('div','lab','понад 15% відкриває найвищу ставку')),
-  card(el('div','lab','Скільки можна заробляти'),...s.steps.map(x=>row(x[0],uah(x[2]))),el('div','lab','За власних клієнтів ще +'+s.own+'% від їхньої комісії.')),
-  card(el('div','lab','Комісія всього офісу за місяць'),el('div','big',uah(s.office)),el('div','lab','ваша частка '+Math.round(s.com/s.office*100)+'%'))]};
-if(d.s){for(const k in views)delete views[k];views['Мій дохід']=income;views['Виплати']=()=>(d.pay||[]).length?[card(...d.pay.map(([n,s,paid])=>{const r=el('div',paid?'row paid':'row');r.append(el('div','',n+(paid?' · виплачено: '+paid:' · ще не виплачено')),el('b','',uah(s)));return r}))]:[card(el('div','','Виплат ще немає.'))];views['Задачі']=()=>d.t.length?d.t.map(task):[card(el('div','','Відкритих задач немає.'))]}
+  card(el('div','lab','Скільки можна заробляти'),...s.steps.map(x=>row(x[0],uah(x[2]))),el('div','lab',(own?'За власних клієнтів ще +':'За власних клієнтів менеджерки ще +')+s.own+'% від їхньої комісії.')),
+  card(el('div','lab','Комісія всього офісу за місяць'),el('div','big',uah(s.office)),el('div','lab',(own?'ваша частка ':'частка менеджерки ')+Math.round(s.com/s.office*100)+'%'))]};
+const payments=d=>(d.pay||[]).length?[card(...d.pay.map(([n,s,paid])=>{const r=el('div',paid?'row paid':'row');r.append(el('div','',n+(paid?' · виплачено: '+paid:' · ще не виплачено')),el('b','',uah(s)));return r}))]:[card(el('div','','Виплат ще немає.'))];
+const taskList=list=>list.length?list.map(task):[card(el('div','','Відкритих задач немає.'))];
+const head=t=>el('h2','',t);
+if(d.s){for(const k in views)delete views[k];views['Мій дохід']=()=>income(d,true);views['Виплати']=()=>payments(d);views['Задачі']=()=>taskList(d.t)}
+else for(const [n,x] of Object.entries(d.m||{}))views[n]=()=>[el('div','sub','Дохід і виплати станом на '+x.asof.split('-').reverse().join('.')),head('Задачі'),...taskList([...x.t].sort((a,b)=>a[3].localeCompare(b[3]))),head('Дохід'),...income(x,false),head('Виплати'),...payments(x)];
 const nav=document.getElementById('nav');
 const show=n=>{m.replaceChildren(...views[n]());for(const b of nav.children)b.setAttribute('aria-selected',b.textContent===n);scrollTo(0,0)};
 for(const n in views){const b=el('button','',n);b.onclick=()=>show(n);nav.append(b)}
