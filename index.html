@@ -69,6 +69,11 @@ const taskList=list=>list.length?list.map(task):[card(el('div','','Відкри�
 const head=t=>el('h2','',t);
 if(d.s){for(const k in views)delete views[k];views['Мій дохід']=()=>income(d,true);views['Виплати']=()=>payments(d);views['Задачі']=()=>taskList(d.t)}
 else for(const [n,x] of Object.entries(d.m||{}))views[n]=()=>[el('div','sub','Дохід і виплати станом на '+x.asof.split('-').reverse().join('.')),head('Задачі'),...taskList([...x.t].sort((a,b)=>a[3].localeCompare(b[3]))),head('Дохід'),...income(x,false),head('Виплати'),...payments(x)];
+if(!d.s&&d.g){const review=d.t.filter(t=>t[4]==='очікує перевірки');
+ const full=t=>{const c=task(t),x=(d.rv||{})[t[0]];if(x){const p=el('div','more',x);p.style.whiteSpace='pre-wrap';p.hidden=true;const b=el('button','done','Показати повний текст');b.onclick=e=>{e.stopPropagation();p.hidden=!p.hidden};p.onclick=e=>e.stopPropagation();c.append(b,p)}return c};
+ views['Чекає']=()=>{const mine=d.t.filter(t=>t[2]==='Владислав');return [head('Погодження ('+(d.w||[]).length+')'),...((d.w||[]).length?d.w.map(x=>card(el('div','',x),el('div','lab','Кнопки «Так» і «Ні» у чаті з помічником'))):[card(el('div','','Нічого.'))]),
+  head('На перевірку ('+review.length+')'),...(review.length?review.map(full):[card(el('div','','Нічого.'))]),head('Мої задачі'),...taskList(mine),head('Дзвінки'),card(el('div','','Список 40 туристів: файл Dzvinky-40.csv у чаті з СЕО. Результат записуйте в колонку «Результат».'))]};
+ views['Команда']=()=>d.g.map(([dept,role,name])=>card(el('div','',name||role),el('div','lab',role+' · '+dept+' · AI')))}
 const nav=document.getElementById('nav');
 const show=n=>{m.replaceChildren(...views[n]());for(const b of nav.children)b.setAttribute('aria-selected',b.textContent===n);scrollTo(0,0)};
 for(const n in views){const b=el('button','',n);b.onclick=()=>show(n);nav.append(b)}
