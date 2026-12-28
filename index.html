@@ -67,7 +67,13 @@ const income=(d,own)=>{const s=d.s,p=Math.round(s.com/s.plan*100);
 const payments=d=>(d.pay||[]).length?[card(...d.pay.map(([n,s,paid])=>{const r=el('div',paid?'row paid':'row');r.append(el('div','',n+(paid?' · виплачено: '+paid:' · ще не виплачено')),el('b','',uah(s)));return r}))]:[card(el('div','','Виплат ще немає.'))];
 const taskList=list=>list.length?list.map(task):[card(el('div','','Відкритих задач немає.'))];
 const head=t=>el('h2','',t);
-if(d.s){for(const k in views)delete views[k];views['Мій дохід']=()=>income(d,true);views['Виплати']=()=>payments(d);views['Задачі']=()=>taskList(d.t)}
+const aiCard=x=>{const [who,id,what,label,step,time,bad]=x;const h=el('div','row');h.style.marginTop=0;h.append(el('b','',who),el('span','lab',id));
+ const bar=el('div','bar'),f=el('i');f.style.width=step*25+'%';if(bad)f.style.background='var(--bad)';bar.append(f);
+ return card(h,el('div','lab',what),el('div',bad?'bad':'',label),bar,el('div','lab',(bad?'Напишіть Владиславу':'Крок '+step+' з 4')+(time?' · '+time:'')))};
+const work=()=>[head('AI зараз: '+d.ai.length),...(d.ai.length?d.ai.map(aiCard):[card(el('div','','Зараз AI нічого не готує.'))]),
+ ...(d.leads?[head('Ліди: '+d.total),el('div','sub',d.crm?'З CRM станом на '+d.crm.slice(8,10)+'.'+d.crm.slice(5,7)+' о '+d.crm.slice(11):'Ліди з CRM ще не підключені.'),
+  ...d.leads.map(([n,stage,next,terms])=>card(el('b','',n),el('div','lab',[stage,terms].filter(Boolean).join(' · ')),el('div','',next?'Далі: '+next:'')))]:[])];
+if(d.s){for(const k in views)delete views[k];if(d.ai&&(d.ai.length||d.leads))views['AI в роботі']=work;views['Мій дохід']=()=>income(d,true);views['Виплати']=()=>payments(d);views['Задачі']=()=>taskList(d.t)}
 else for(const [n,x] of Object.entries(d.m||{}))views[n]=()=>[el('div','sub','Дохід і виплати станом на '+x.asof.split('-').reverse().join('.')),head('Задачі'),...taskList([...x.t].sort((a,b)=>a[3].localeCompare(b[3]))),head('Дохід'),...income(x,false),head('Виплати'),...payments(x)];
 if(!d.s&&d.g){const review=d.t.filter(t=>t[4]==='очікує перевірки');
  const full=t=>{const c=task(t),x=(d.rv||{})[t[0]];if(x){const p=el('div','more',x);p.style.whiteSpace='pre-wrap';p.hidden=true;const b=el('button','done','Показати повний текст');b.onclick=e=>{e.stopPropagation();p.hidden=!p.hidden};p.onclick=e=>e.stopPropagation();c.append(b,p)}return c};
